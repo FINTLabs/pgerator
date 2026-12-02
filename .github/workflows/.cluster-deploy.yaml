@@ -29,9 +29,17 @@ jobs:
           renderEngine: "kustomize"
           kustomizationPath: "kustomize/overlays/${{ inputs.environment }}"
 
-      - uses: azure/login@v3.1.0
+      - name: Azure login (DEV)
+        if: ${{ inputs.environment == 'DEV' }}
+        uses: azure/login@v3.1.0
         with:
-          creds: "${{ secrets[format('AKS_{0}_FINT_GITHUB', inputs.environment)] }}"
+          creds: "${{ secrets.AKS_DEV_FINT_GITHUB }}"
+
+      - name: Azure login (PROD)
+        if: ${{ inputs.environment == 'PROD' }}
+        uses: azure/login@v3.1.0
+        with:
+          creds: "${{ secrets.AKS_PROD_FINT_GITHUB }}"
 
       - name: Set the target cluster
         uses: azure/aks-set-context@v5.0.1
